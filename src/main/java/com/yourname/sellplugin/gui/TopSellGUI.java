@@ -2,13 +2,13 @@ package com.yourname.sellplugin.gui;
 
 import com.yourname.sellplugin.SellPlugin;
 import com.yourname.sellplugin.manager.ConfigManager;
+import com.yourname.sellplugin.manager.MultiplierManager;
 import com.yourname.sellplugin.manager.MultiplierManager.LeaderboardEntry;
 import com.yourname.sellplugin.util.NumberFormatter;
 import com.yourname.sellplugin.util.Scheduler;
 import com.yourname.sellplugin.util.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -63,16 +63,32 @@ public class TopSellGUI implements InventoryHolder {
     private final List<LeaderboardEntry> entries;
     private final int page; // 0-based
 
-    public TopSellGUI(SellPlugin plugin, Player viewer, int page) {
+    /**
+     * Builds the GUI from an already-computed leaderboard. Never touches disk, so it is safe on a
+     * region thread; use {@link #openFor} to fetch the leaderboard off-thread first.
+     */
+    public TopSellGUI(SellPlugin plugin, Player viewer, List<LeaderboardEntry> entries, int page) {
         this.plugin  = plugin;
         this.viewer  = viewer;
-        this.entries = plugin.getMultiplierManager().getLeaderboard();
+        this.entries = entries;
         this.page    = page;
 
         ConfigManager cfg = plugin.getConfigManager();
         String title = cfg.getText("top-sell.title", "<dark_gray><bold>Top sellers");
         this.inv = Bukkit.createInventory(this, SIZE, title);
         populate();
+    }
+
+    /**
+     * Builds the leaderboard on the async scheduler (it scans the data folder) and then opens the
+     * GUI on the viewer's entity scheduler.
+     */
+    public static void openFor(SellPlugin plugin, Player viewer, int page) {
+        plugin.getMultiplierManager().getLeaderboardAsync(entries ->
+                Scheduler.runEntity(plugin, viewer, () -> {
+                    if (!viewer.isOnline()) return;
+                    new TopSellGUI(plugin, viewer, entries, page).open(viewer);
+                }));
     }
 
     // ── Layout ───────────────────────────────────────────────────────────────
@@ -154,8 +170,10 @@ public class TopSellGUI implements InventoryHolder {
         if (meta == null) return skull;
 
         // Set skin (uses server's cached profile data; client fetches texture)
-        OfflinePlayer op = Bukkit.getOfflinePlayer(entry.uuid);
-        meta.setOwningPlayer(op);
+        // Built from the uuid/name already in the entry: Bukkit.getOfflinePlayer(..).getName() would
+        // read playerdata from disk on the region thread.
+        meta.setPlayerProfile(Bukkit.createProfile(entry.uuid,
+                MultiplierManager.isUnknownName(entry.name) ? null : entry.name));
 
         // Display name: rank + player name
         String rankColour = rankColour(rank);
@@ -193,11 +211,11 @@ public class TopSellGUI implements InventoryHolder {
     }
 
     public TopSellGUI prevPage() {
-        return new TopSellGUI(plugin, viewer, page - 1);
+        return new TopSellGUI(plugin, viewer, entries, page - 1);
     }
 
     public TopSellGUI nextPage() {
-        return new TopSellGUI(plugin, viewer, page + 1);
+        return new TopSellGUI(plugin, viewer, entries, page + 1);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

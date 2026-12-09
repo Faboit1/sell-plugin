@@ -32,7 +32,7 @@ public class TopSellCommand implements CommandExecutor {
             return true;
         }
 
-        new TopSellGUI(plugin, player, 0).open(player);
+        TopSellGUI.openFor(plugin, player, 0);
         return true;
     }
 }

@@ -47,6 +47,7 @@ public class SellPlugin extends JavaPlugin {
         priceManager.loadPrices();
 
         multiplierManager = new MultiplierManager(this);
+        getServer().getPluginManager().registerEvents(multiplierManager, this);
         sellManager = new SellManager(this);
         worthVisibilityManager = new WorthVisibilityManager(this);
 

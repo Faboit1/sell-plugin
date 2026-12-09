@@ -46,6 +46,9 @@ public class MultiplierManager implements Listener {
         if (!dataFolder.exists()) {
             dataFolder.mkdirs();
         }
+        // Registered here rather than in SellPlugin#onEnable so a fix to this class does not
+        // require rebuilding SellPlugin.class (the jar on Main carries a hand-patched copy of it).
+        plugin.getServer().getPluginManager().registerEvents(this, plugin);
     }
 
     /** Remembers the name of a joining player and warms their stats off the region thread. */

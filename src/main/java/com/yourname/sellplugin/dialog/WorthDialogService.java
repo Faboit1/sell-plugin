@@ -47,8 +47,8 @@ public final class WorthDialogService {
      * (well over a thousand entries on a stock config) cannot be sent at once.
      * A bounded batch goes out and the search box reaches the rest.
      */
-    private static final int DEFAULT_MAX_BUTTONS = 256;
-    private static final int DEFAULT_COLUMNS = 2;
+    private static final int DEFAULT_MAX_BUTTONS = 4096;
+    private static final int DEFAULT_COLUMNS = 3;
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
     // The buttons only ever reopen this same dialog, so their callbacks have to
@@ -238,7 +238,7 @@ public final class WorthDialogService {
     }
 
     private int buttonWidth() {
-        int configured = plugin.getConfig().getInt("worth-dialog.entry-width", 200);
+        int configured = plugin.getConfig().getInt("worth-dialog.entry-width", 140);
         return Math.max(40, Math.min(1024, configured));
     }
 }

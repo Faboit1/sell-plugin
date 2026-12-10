@@ -206,11 +206,11 @@ worth-dialog:
   # How many entries one dialog may carry. The whole screen is sent in a single
   # packet, so the full price list cannot go out at once; players reach the rest
   # through the search box. Raise carefully.
-  max-entries: 256
+  max-entries: 4096
   # How many entries sit side by side.
-  columns: 2
+  columns: 3
   # How wide each entry is, in pixels.
-  entry-width: 200
+  entry-width: 140
   # Text on the dialog itself. Placeholders on the entries: {item}, {base},
   # {multiplier}, {price}, {category}
   title: "<dark_gray><bold>Item Prices"
